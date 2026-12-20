@@ -9,6 +9,8 @@ Open **`index.html`** in a current browser. No server, install, account,
 network request, or external asset is required. The compiled Wasm module is
 embedded in the HTML.
 
+Or play it [here](https://etnt.github.io/tablut)
+
 - Choose **Defenders** (protect the king) or **Attackers** (capture the king).
 - Choose **Novice**, **Tactician**, or **Jarl** computer strength.
 - Select a piece, then select a highlighted destination.
@@ -58,3 +60,20 @@ Source layout:
 
 The Rust engine uses a small raw C ABI rather than wasm-bindgen, keeping the
 generated HTML dependency-free.
+
+## GitHub Pages
+
+`.github/workflows/deploy-pages.yml` tests the Rust engine, rebuilds the
+single-file app, and publishes only the generated `index.html`. It runs on
+every push to `main` and can also be started manually with **Actions → Deploy
+Tablut to GitHub Pages → Run workflow**.
+
+One-time repository setup:
+
+1. Open **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Push to `main` or run the workflow manually.
+
+For this repository, the expected site URL is
+`https://etnt.github.io/tablut/`. The app uses no absolute asset paths, so it
+also works when served from a project subpath.

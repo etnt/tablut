@@ -1,4 +1,5 @@
 target/
+_site/
 __pycache__/
 *.pyc
 *.optimized.wasm
