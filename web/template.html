@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101c22">
+  <meta name="description" content="Tablut, the ancient Nordic game of the king's table. Play against a Rust-powered computer opponent offline.">
+  <title>Tablut — The King's Table</title>
+  <style>__INLINE_CSS__</style>
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="icon-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5-.5a5 5 0 0 1 0 7m2.5-9.5a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-muted" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12 1 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.8 9a2.3 2.3 0 1 1 3.4 2c-.8.5-1.2 1-1.2 2m0 3.5v.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="icon-undo" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5m-5-5h9a6 6 0 0 1 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-flip" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4m-4-4h14m-2 8 4 4-4 4m4-4H5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="icon-crown" viewBox="0 0 32 32"><path d="m5 11 6 5 5-9 5 9 6-5-3 14H8L5 11Zm3 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" id="brand-button" aria-label="Tablut home">
+        <span class="brand-mark" aria-hidden="true"><span>ᛏ</span></span>
+        <span class="brand-type"><strong>TABLUT</strong><small>THE KING'S TABLE</small></span>
+      </button>
+      <div class="top-actions">
+        <span class="engine-badge"><i></i> RUST <b>/</b> WASM</span>
+        <button class="icon-button" id="rules-button" aria-label="How to play" title="How to play (?)"><svg><use href="#icon-help"/></svg></button>
+        <button class="sound-button" id="sound-button" aria-pressed="true" aria-label="Mute sound" title="Toggle sound (M)"><svg><use id="sound-icon" href="#icon-volume"/></svg><span id="sound-label">Sound on</span></button>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <section class="board-column" aria-label="Tablut game board">
+        <div class="board-heading">
+          <div>
+            <p class="eyebrow">ANCIENT NORDIC STRATEGY <span>·</span> 9 × 9</p>
+            <h1 id="game-title">Hold the throne.<br><em>Write your saga.</em></h1>
+          </div>
+          <div class="turn-seal" id="turn-seal" aria-hidden="true"><span>ᛟ</span><small id="seal-label">YOUR<br>MOVE</small></div>
+        </div>
+
+        <div class="board-wrap" id="board-wrap">
+          <span class="corner-ornament corner-tl" aria-hidden="true"></span><span class="corner-ornament corner-tr" aria-hidden="true"></span>
+          <span class="corner-ornament corner-bl" aria-hidden="true"></span><span class="corner-ornament corner-br" aria-hidden="true"></span>
+          <div class="coord-row coord-top" id="coord-top" aria-hidden="true"></div>
+          <div class="board-with-side">
+            <div class="coord-column" id="coord-left" aria-hidden="true"></div>
+            <div class="board" id="board" role="grid" aria-label="Tablut board, 9 rows by 9 columns" aria-rowcount="9" aria-colcount="9"></div>
+          </div>
+          <div class="coord-row coord-bottom" id="coord-bottom" aria-hidden="true"></div>
+        </div>
+        <div class="board-caption">
+          <div class="legend"><span><i class="legend-piece attacker-legend"></i>Attackers</span><span><i class="legend-piece defender-legend"></i>Defenders</span><span><i class="legend-piece king-legend"></i>King</span></div>
+          <span class="board-hint" id="board-hint">Select a piece to see its path</span>
+        </div>
+      </section>
+
+      <aside class="sidebar" aria-label="Game controls and information">
+        <section class="panel status-panel">
+          <div class="panel-kicker"><span id="phase-label">THE TABLE AWAITS</span><i class="live-dot"></i></div>
+          <h2 id="status-title">Choose your side</h2>
+          <p id="status-detail">Every saga begins with a single choice.</p>
+          <div class="turn-meter"><span id="turn-meter-fill"></span></div>
+          <div class="turn-meta"><span id="turn-side-label">ATTACKERS MOVE FIRST</span><span id="ply-label">0 MOVES</span></div>
+        </section>
+
+        <section class="panel players-panel" aria-label="Players">
+          <div class="player-row" id="attackers-row">
+            <span class="player-avatar attacker-avatar" aria-hidden="true"><i></i></span>
+            <div class="player-name"><strong>Attackers</strong><small id="attackers-role">Computer</small></div>
+            <span class="player-count"><b id="attackers-count">16</b><small>PIECES</small></span>
+          </div>
+          <div class="player-divider"><span>VS</span></div>
+          <div class="player-row" id="defenders-row">
+            <span class="player-avatar defender-avatar" aria-hidden="true"><i></i></span>
+            <div class="player-name"><strong>Defenders</strong><small id="defenders-role">You</small></div>
+            <span class="player-count"><b id="defenders-count">9</b><small>PIECES</small></span>
+          </div>
+        </section>
+
+        <section class="panel objective-panel">
+          <p class="eyebrow">YOUR OBJECTIVE</p>
+          <div class="objective-heading"><span class="objective-icon" id="objective-icon">♜</span><h3 id="objective-title">Protect the king</h3></div>
+          <p id="objective-text">Guide your king to any corner. Keep your guards close and break the attackers' encirclement.</p>
+        </section>
+
+        <section class="panel controls-panel">
+          <div class="control-label"><span>COMPUTER STRENGTH</span><b id="difficulty-name">Tactician</b></div>
+          <div class="segmented" id="difficulty-control" aria-label="Computer strength">
+            <button data-level="1" aria-pressed="false">Novice</button><button data-level="2" class="active" aria-pressed="true">Tactician</button><button data-level="3" aria-pressed="false">Jarl</button>
+          </div>
+          <div class="button-row">
+            <button class="small-button" id="undo-button" disabled><svg><use href="#icon-undo"/></svg>Undo</button>
+            <button class="small-button" id="flip-button"><svg><use href="#icon-flip"/></svg>Flip board</button>
+          </div>
+          <button class="secondary-button" id="new-game-button">New game <span>↗</span></button>
+        </section>
+
+        <section class="panel history-panel">
+          <div class="history-heading"><span>THE SAGA</span><b id="move-count">0 MOVES</b></div>
+          <ol class="move-list" id="move-list"><li class="empty-history">Your moves will be written here.</li></ol>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer"><span>HANDCRAFTED FOR THE LOVE OF THE GAME</span><span class="footer-rune">ᛝ</span><span>OFFLINE · NO TRACKING · JUST TABLUT</span></footer>
+  </div>
+
+  <div class="modal-backdrop visible" id="start-modal" role="dialog" aria-modal="true" aria-labelledby="start-title">
+    <div class="modal start-card">
+      <div class="modal-rune" aria-hidden="true"><span>ᛏ</span><i></i></div>
+      <p class="eyebrow">WELCOME TO THE KING'S TABLE</p>
+      <h2 id="start-title">Choose your side</h2>
+      <p class="modal-intro">One king. Sixteen attackers. A table full of possibilities.<br>Which saga will you write?</p>
+      <div class="side-options" role="group" aria-label="Choose your side">
+        <button class="side-option selected" data-side="2" aria-pressed="true">
+          <span class="side-option-top"><span class="piece-preview defender-preview" aria-hidden="true"><i></i></span><span class="side-check">✓</span></span>
+          <strong>Defenders</strong><span class="side-description">Protect the king</span><small>8 guards <b>+</b> 1 king</small>
+        </button>
+        <button class="side-option" data-side="1" aria-pressed="false">
+          <span class="side-option-top"><span class="piece-preview attacker-preview" aria-hidden="true"><i></i></span><span class="side-check">✓</span></span>
+          <strong>Attackers</strong><span class="side-description">Capture the king</span><small>16 warriors <b>·</b> first move</small>
+        </button>
+      </div>
+      <div class="start-setting"><div><label>Computer strength</label><small>Choose your worthy opponent</small></div><div class="segmented" id="start-difficulty" aria-label="Computer strength"><button data-level="1" aria-pressed="false">Novice</button><button data-level="2" class="active" aria-pressed="true">Tactician</button><button data-level="3" aria-pressed="false">Jarl</button></div></div>
+      <div class="rules-note"><span class="info-mark">i</span><p><strong>Corner escape variant</strong><br>The king wins by reaching a corner. Throne and corners are hostile to soldiers.</p></div>
+      <button class="primary-button" id="start-button" disabled><span id="start-button-label">Forging the table…</span><span class="button-arrow">→</span></button>
+      <p class="start-footnote">ATTACKERS MOVE FIRST <span>·</span> NO ACCOUNT <span>·</span> NO NETWORK</p>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title" hidden>
+    <div class="modal rules-card">
+      <button class="modal-close icon-button" data-close="rules-modal" aria-label="Close rules"><svg><use href="#icon-close"/></svg></button>
+      <p class="eyebrow">THE LAWS OF THE TABLE</p><h2 id="rules-title">How to play Tablut</h2>
+      <p class="rules-lead">An asymmetric battle of movement, sacrifice, and timing. Attackers move first.</p>
+      <div class="rule-grid">
+        <div class="rule-item"><span>01</span><div><h3>Move like a rook</h3><p>Move any number of empty squares horizontally or vertically. Pieces cannot jump over another piece.</p></div></div>
+        <div class="rule-item"><span>02</span><div><h3>Close the sandwich</h3><p>Captured soldiers are removed when flanked on opposite sides by two enemies, or by an enemy and a hostile empty throne or corner.</p></div></div>
+        <div class="rule-item"><span>03</span><div><h3>Mind the throne</h3><p>Only the king may land on the throne or a corner. Other pieces may cross an empty special square, but cannot stop there.</p></div></div>
+        <div class="rule-item"><span>04</span><div><h3>Escape or encircle</h3><p>Defenders win when the king reaches any corner. Attackers win by trapping the king: four sides on the throne, three plus the throne beside it, or two opposite sides elsewhere.</p></div></div>
+      </div>
+      <div class="rules-footnote"><strong>Good to know</strong><p>The king can capture like any other defender. A move can capture in several directions at once. Moving a soldier between two enemies does not capture that soldier; moving the king into a completed trap loses. A player with no legal move loses; 120 moves per side ends in a draw.</p></div>
+      <button class="primary-button" data-close="rules-modal">Back to the table <span>→</span></button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="gameover-modal" role="dialog" aria-modal="true" aria-labelledby="gameover-title" hidden>
+    <div class="modal gameover-card">
+      <div class="gameover-rune" id="gameover-rune" aria-hidden="true">ᛟ</div><p class="eyebrow" id="gameover-eyebrow">THE SAGA IS WRITTEN</p><h2 id="gameover-title">The king escapes</h2><p id="gameover-detail">The defenders have won the day.</p>
+      <div class="gameover-stats"><div><b id="final-moves">0</b><span>MOVES</span></div><div><b id="final-captures">0</b><span>CAPTURES</span></div><div><b id="final-side">—</b><span>YOUR SIDE</span></div></div>
+      <button class="primary-button" id="play-again-button">Play again <span>↻</span></button><button class="text-button" id="change-side-button">Choose a different side</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
+  <script id="wasm-data" type="application/octet-stream">__WASM_BASE64__</script>
+  <script>__INLINE_JS__</script>
+</body>
+</html>
